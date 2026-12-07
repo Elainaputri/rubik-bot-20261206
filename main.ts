@@ -603,6 +603,27 @@ function compose(a, b) { return a.clone().cornerMultiply(b).edgeMultiply(b); }
 function solvedCube() { return new Cube(); }
 function verify(cube, moves) { return cube.clone().apply(moves).isSolved(); }
 function seeded(seed) { let x = seed >>> 0; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return x >>> 0; }; }
+function benchmark200() {
+  const next = seeded(0x51a7c0de);
+  const t0 = process.hrtime.bigint(); initTables();
+  const tableSeconds = Number(process.hrtime.bigint() - t0) / 1e9;
+  let totalLength = 0, maxLength = 0, totalSeconds = 0;
+  for (let trial = 0; trial < 200; trial++) {
+    const seq = []; let last = -1;
+    const length = 16 + next() % 3;
+    for (let i = 0; i < length; i++) {
+      let face; do { face = next() % 6; } while (face === last || (face === (last ^ 1) && face < last));
+      last = face; seq.push(face * 3 + next() % 3);
+    }
+    const cube = apply(solvedCube(), seq);
+    const start = process.hrtime.bigint();
+    const result = solve(cube, { maxLength: 22, first: true });
+    const seconds = Number(process.hrtime.bigint() - start) / 1e9;
+    if (!result.moves || !verify(cube, result.moves)) throw new Error('bench solution failed at ' + trial);
+    totalLength += result.moves.length; maxLength = Math.max(maxLength, result.moves.length); totalSeconds += seconds;
+  }
+  process.stdout.write(`PASS: 200 verified scrambles; avgLength=${(totalLength / 200).toFixed(3)} maxLength=${maxLength} avgSeconds=${(totalSeconds / 200).toFixed(4)} tableBuildSeconds=${tableSeconds.toFixed(4)}\n`);
+}
 function selfTest() {
   const next = seeded(0x6d2b79f5);
   for (let trial = 0; trial < 1000; trial++) {
@@ -626,7 +647,8 @@ function selfTest() {
   }
   process.stdout.write('PASS: 1000 seeded scramble/inverse and facelet roundtrip cases; practice solutions verified.\n');
 }
-if (process.argv.includes('--self-test')) selfTest();
+if (process.argv.includes('--bench200')) benchmark200();
+else if (process.argv.includes('--self-test')) selfTest();
 else {
   const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR ?? '/input';
   const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
