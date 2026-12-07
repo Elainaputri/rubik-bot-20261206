@@ -7,15 +7,16 @@ const [kit, source, dataPath, output, startText = '0', countText = '10', mode = 
 const start = Number(startText), count = Number(countText);
 const text = readFileSync(source, 'utf8');
 const definitions = text.slice(0, text.indexOf("if (process.argv.includes('--robust500'))"));
-const api = await import('data:text/javascript;base64,' + Buffer.from(definitions + '\nexport { initTables, parseCube, solveOptimized, verify, LAST_SEARCH_NODES' + (definitions.includes('function solveBatch(') ? ', solveBatch' : '') + ' };').toString('base64'));
+const ablation = `\nfunction solveUniform(cubes) { return cubes.map(cube => { const state = createSearch(cube); advanceSearch(state, Math.max(0, GLOBAL_NODES_PER_CUBE - state.initialNodes)); if (!state.best) throw Error('uniform comparator has no solution'); return {moves: state.best, nodes: state.initialNodes + state.shared.nodes}; }); }\n`;
+const api = await import('data:text/javascript;base64,' + Buffer.from(definitions + ablation + '\nexport { initTables, parseCube, solveOptimized, verify, LAST_SEARCH_NODES' + (definitions.includes('function solveBatch(') ? ', solveBatch, solveUniform' : '') + ' };').toString('base64'));
 const { Cube, parseMoves } = await import(pathToFileURL(kit + '/program/scorer/checker/cube.mjs'));
 const data = JSON.parse(readFileSync(dataPath, 'utf8')).records.slice(start, start + count);
 const tableStart = performance.now(); api.initTables(); const tableSeconds = (performance.now() - tableStart) / 1000;
 const records = [];
-if (mode === 'batch') {
+if (mode === 'batch' || mode === 'uniform') {
   for (let i = 0; i < data.length; i += 10) {
     const part = data.slice(i, i + 10), cubes = part.map(r => api.parseCube(r.facelets));
-    const t = performance.now(); const batch = api.solveBatch(cubes); const seconds = (performance.now() - t) / 1000;
+    const t = performance.now(); const batch = mode === 'uniform' ? api.solveUniform(cubes) : api.solveBatch(cubes); const seconds = (performance.now() - t) / 1000;
     for (let j = 0; j < part.length; j++) record(part[j], batch[j].moves, seconds / part.length, batch[j].nodes, batch[j]);
   }
 } else {

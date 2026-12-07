@@ -728,9 +728,13 @@ const FALLBACK_NODE_BUDGET = 50000000;
 const NODE_SLICE = 4096;
 const NODE_BUDGET = 6000000;
 let LAST_SEARCH_NODES = 0;
-function solveOptimized(cube) {
-  const initial = solve(cube, { maxLength: 22, nodes: INITIAL_NODE_BUDGET, first: true });
+// All production decisions use work counts and input order, never elapsed time.
+const GLOBAL_NODES_PER_CUBE = 20000000;
+const POOL_QUANTUM = 1048576;
+function createSearch(cube, initialLimit = INITIAL_NODE_BUDGET) {
+  const initial = solve(cube, { maxLength: 22, nodes: initialLimit, first: true });
   let best = initial.moves && verify(cube, initial.moves) ? initial.moves : null;
+  let initialNodes = initial.nodes;
   const shared = { length: best ? best.length : 31, nodes: 0 };
   const views = [];
   let lowerBound = 0;
@@ -738,37 +742,104 @@ function solveOptimized(cube) {
     const base = parseCube(orientFacelets(cube.toFacelets(), orientation));
     for (let inv = 0; inv < 2; inv++) {
       const searchCube = inv ? inverse(base) : base;
-      const f = COORD.flip.get(searchCube), t = COORD.twist.get(searchCube), s = COORD.FRtoBR.get(searchCube) / 24 | 0;
-      lowerBound = Math.max(lowerBound, T.sliceFlip[f * N_SLICE1+s], T.sliceTwist[t * N_SLICE1+s]);
+      const f = COORD.flip.get(searchCube), t = COORD.twist.get(searchCube), sl = COORD.FRtoBR.get(searchCube) / 24 | 0;
+      lowerBound = Math.max(lowerBound, T.sliceFlip[f * N_SLICE1+sl], T.sliceTwist[t * N_SLICE1+sl]);
       views.push({ iterator: searchView(searchCube, shared), orientation, inv, done: false });
     }
   }
-  while (shared.nodes < NODE_BUDGET && shared.length > lowerBound) {
-    let active = false;
-    for (const view of views) {
-      if (view.done) continue;
-      active = true;
-      const step = view.iterator.next(); view.done = step.done;
-      if (step.value) {
-        let candidate = view.inv ? inverseMoves(step.value) : step.value;
-        candidate = candidate.map((m) => mapMoveFace(m, view.orientation.faceReverse));
-        if (!verify(cube, candidate)) {
-          process.stderr.write('Discarded unverified view remapping; retaining verified backup.\n');
-        } else if (candidate.length < shared.length) {
-          best = candidate; shared.length = candidate.length;
-        }
-      }
-      if (shared.nodes >= NODE_BUDGET || shared.length <= lowerBound) break;
+  return { cube, best, shared, views, lowerBound, cursor: 0, initialNodes, lastImprovement: 0, done: false };
+}
+function advanceSearch(state, allowance) {
+  const { cube, shared, views, lowerBound } = state;
+  const start = shared.nodes;
+  while (shared.nodes - start < allowance && shared.length > lowerBound) {
+    let view = null;
+    for (let tried = 0; tried < views.length; tried++) {
+      const v = views[state.cursor];
+      state.cursor = (state.cursor + 1) % views.length;
+      if (!v.done) { view = v; break; }
     }
-    if (!active) break;
+    if (!view) { state.done = true; break; }
+    const step = view.iterator.next(); view.done = step.done;
+    if (step.value) {
+      let candidate = view.inv ? inverseMoves(step.value) : step.value;
+      candidate = candidate.map((m) => mapMoveFace(m, view.orientation.faceReverse));
+      if (!verify(cube, candidate)) {
+        process.stderr.write('Discarded unverified view remapping; retaining verified backup.\n');
+      } else if (candidate.length < shared.length) {
+        state.best = candidate; shared.length = candidate.length;
+        state.lastImprovement = shared.nodes;
+      }
+    }
   }
-  LAST_SEARCH_NODES = initial.nodes + shared.nodes;
-  if (!best) {
-    const fallback = solve(cube, { maxLength: 30, nodes: FALLBACK_NODE_BUDGET, first: true });
-    LAST_SEARCH_NODES += fallback.nodes;
-    if (fallback.moves && verify(cube, fallback.moves)) best = fallback.moves;
+  if (shared.length <= lowerBound) state.done = true;
+  return shared.nodes - start;
+}
+function solveOptimized(cube) {
+  const state = createSearch(cube);
+  advanceSearch(state, NODE_BUDGET);
+  if (!state.best) rescueSearch(state, FALLBACK_NODE_BUDGET);
+  LAST_SEARCH_NODES = state.initialNodes + state.shared.nodes;
+  return state.best;
+}
+function rescueSearch(state, allowance) {
+  if (allowance <= 0) return 0;
+  const fallback = solve(state.cube, { maxLength: 30, nodes: allowance, first: true });
+  state.initialNodes += fallback.nodes;
+  if (fallback.moves && verify(state.cube, fallback.moves)) {
+    state.best = fallback.moves; state.shared.length = fallback.moves.length;
+    state.lastImprovement = state.shared.nodes;
   }
-  return best;
+  return fallback.nodes;
+}
+function solveBatch(cubes) {
+  initTables();
+  const totalBudget = GLOBAL_NODES_PER_CUBE * cubes.length;
+  let spent = 0;
+  const states = [];
+  // Keep startup and 6M-view coverage reserved for all other cubes. A
+  // fixed slice can cross its allowance by <=4095 nodes; charge that work.
+  const floor = NODE_BUDGET;
+  const sliceSlack = NODE_SLICE - 1;
+  for (let i = 0; i < cubes.length; i++) {
+    const pending = states.reduce((sum, state) => sum + Math.max(0, floor - state.shared.nodes) + sliceSlack, 0);
+    const reserve = (cubes.length - i - 1) * (INITIAL_NODE_BUDGET + floor + sliceSlack) + pending;
+    const initialLimit = Math.min(INITIAL_NODE_BUDGET, Math.max(0, totalBudget - spent - reserve - floor - sliceSlack));
+    const state = createSearch(cubes[i], initialLimit);
+    spent += state.initialNodes;
+    // Preserve the baseline's alternative-view rescue before serial fallback.
+    if (!state.best) {
+      spent += advanceSearch(state, Math.min(floor, Math.max(0, totalBudget - spent - reserve - sliceSlack)));
+      if (!state.best) spent += rescueSearch(state, Math.min(FALLBACK_NODE_BUDGET, Math.max(0, totalBudget - spent - reserve)));
+    }
+    if (!state.best) throw new Error('no verified backup within deterministic batch budget');
+    states.push(state);
+  }
+  for (const state of states) {
+    const allowance = Math.min(Math.max(0, floor - state.shared.nodes), Math.max(0, totalBudget - spent));
+    if (allowance > 0) spent += advanceSearch(state, allowance);
+  }
+  // Favor longer solutions, discounting searches which have stalled. The
+  // integer cross-product makes selection reproducible, including exact ties.
+  while (spent < totalBudget) {
+    let selected = null;
+    for (const state of states) {
+      if (state.done) continue;
+      if (selected === null) { selected = state; continue; }
+      const weight = Math.max(1, state.shared.length - 14);
+      const selectedWeight = Math.max(1, selected.shared.length - 14);
+      const stale = 2097152 + state.shared.nodes - state.lastImprovement;
+      const selectedStale = 2097152 + selected.shared.nodes - selected.lastImprovement;
+      if (weight * selectedStale > selectedWeight * stale) selected = state;
+    }
+    if (selected === null) break;
+    spent += advanceSearch(selected, Math.min(POOL_QUANTUM, totalBudget - spent));
+  }
+  return states.map(state => {
+    if (!state.best || !verify(state.cube, state.best)) throw new Error('batch result failed verification');
+    return { moves: state.best, nodes: state.initialNodes + state.shared.nodes, initialNodes: state.initialNodes,
+      optimizationNodes: state.shared.nodes, batchNodes: spent, batchBudget: totalBudget };
+  });
 }
 function benchmarkOptimized() {
   const next = seeded(0x51a7c0de);
@@ -875,11 +946,13 @@ else {
   const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR ?? '/input';
   const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
   initTables();
-  for (const id of readdirSync(INPUT_DIR).sort()) {
-    const cube = parseCube(readFileSync(join(INPUT_DIR, id, 'cube.txt'), 'utf8').trim());
-    const result = solveOptimized(cube);
-    if (!result || !verify(cube, result)) throw new Error(`no verified solution for ${id}`);
-    mkdirSync(join(OUTPUT_DIR, id), { recursive: true });
-    writeFileSync(join(OUTPUT_DIR, id, 'solution.txt'), result.map((m) => MOVE_TEXT[m]).join(' ') + '\n');
+  const ids = readdirSync(INPUT_DIR).sort();
+  const cubes = ids.map(id => parseCube(readFileSync(join(INPUT_DIR, id, 'cube.txt'), 'utf8').trim()));
+  const results = solveBatch(cubes);
+  for (let i = 0; i < ids.length; i++) {
+    const result = results[i].moves;
+    if (!result || !verify(cubes[i], result)) throw new Error(`no verified solution for ${ids[i]}`);
+    mkdirSync(join(OUTPUT_DIR, ids[i]), { recursive: true });
+    writeFileSync(join(OUTPUT_DIR, ids[i], 'solution.txt'), result.map((m) => MOVE_TEXT[m]).join(' ') + '\n');
   }
 }
