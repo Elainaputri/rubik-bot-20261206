@@ -474,6 +474,31 @@ function initTables() {
   T.sliceMove = new Uint16Array(N_SLICE1 * 18);
   for (let sl = 0; sl < N_SLICE1; sl++) for (let m = 0; m < 18; m++)
     T.sliceMove[sl * 18 + m] = T.FRtoBR[sl * 24 * 18 + m] / 24 | 0;
+  // Joint orientation projection: BFS from solved under the 18 HTM moves.
+  // 4,478,976 distance bytes plus a temporary 17,915,904-byte queue.
+  {
+    const size = N_TWIST * N_FLIP;
+    const distances = new Uint8Array(size).fill(255);
+    const queue = new Uint32Array(size);
+    let head = 0, tail = 1;
+    distances[0] = 0;
+    queue[0] = 0;
+    while (head < tail) {
+      const state = queue[head++];
+      const twistOffset = ((state / N_FLIP) | 0) * 18;
+      const flipOffset = (state % N_FLIP) * 18;
+      const distance = distances[state] + 1;
+      for (let m = 0; m < 18; m++) {
+        const next = T.twist[twistOffset + m] * N_FLIP + T.flip[flipOffset + m];
+        if (distances[next] === 255) {
+          distances[next] = distance;
+          queue[tail++] = next;
+        }
+      }
+    }
+    if (tail !== size) throw new Error('twist/flip BFS did not reach every orientation');
+    T.twistFlip = distances;
+  }
   T.ready = true;
 }
 
@@ -502,7 +527,7 @@ function solve(cube, { maxLength = 22, nodes = Infinity, first = false } = {}) {
   let spent = 0;
   let stop = false;
 
-  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice]);
+  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice], T.twistFlip[twist * N_FLIP + flip]);
   const dist2 = (urtodf, urftodlf, frtobr, parity) =>
     Math.max(T.sliceURtoDFParity[(N_SLICE2 * urtodf + frtobr) * 2 + parity], T.sliceURFtoDLFParity[(N_SLICE2 * urftodlf + frtobr) * 2 + parity]);
 
@@ -670,10 +695,10 @@ function* searchView(cube, shared) {
   const mtFlip = T.flip, mtTwist = T.twist, mtSlice = T.sliceMove;
   const mtCP = T.URFtoDLF, mtEP = T.URtoDF, mtFR = T.FRtoBR;
   const mtUL = T.URtoUL, mtUB = T.UBtoDF;
-  const prFlip = T.sliceFlip, prTwist = T.sliceTwist;
+  const prFlip = T.sliceFlip, prTwist = T.sliceTwist, prOrientation = T.twistFlip;
   const prEP = T.sliceURtoDFParity, prCP = T.sliceURFtoDLFParity;
   let inSlice = 0;
-  for (let d1 = Math.max(prFlip[flip[0] * N_SLICE1 + slice[0]], prTwist[twist[0] * N_SLICE1 + slice[0]]); d1 < shared.length; d1++) {
+  for (let d1 = Math.max(prFlip[flip[0] * N_SLICE1 + slice[0]], prTwist[twist[0] * N_SLICE1 + slice[0]], prOrientation[twist[0] * N_FLIP + flip[0]]); d1 < shared.length; d1++) {
     let d = 0; next[0] = -1;
     while (d >= 0) {
       if (d1 >= shared.length) break;
@@ -681,7 +706,7 @@ function* searchView(cube, shared) {
         shared.nodes++;
         if (++inSlice === NODE_SLICE) { inSlice = 0; yield null; }
         if (d1 >= shared.length) break;
-        if (Math.max(prFlip[flip[d] * N_SLICE1 + slice[d]], prTwist[twist[d] * N_SLICE1 + slice[d]]) > d1 - d) { d--; continue; }
+        if (Math.max(prFlip[flip[d] * N_SLICE1 + slice[d]], prTwist[twist[d] * N_SLICE1 + slice[d]], prOrientation[twist[d] * N_FLIP + flip[d]]) > d1 - d) { d--; continue; }
         if (d === d1) {
           if (d === 0 || !IN_MOVES2[path[d-1]]) {
             // Phase-2 coordinates are needed only at a phase-1 leaf. Replaying
@@ -755,7 +780,7 @@ function createSearch(cube, initialLimit = INITIAL_NODE_BUDGET) {
     for (let inv = 0; inv < 2; inv++) {
       const searchCube = inv ? inverse(base) : base;
       const f = COORD.flip.get(searchCube), t = COORD.twist.get(searchCube), sl = COORD.FRtoBR.get(searchCube) / 24 | 0;
-      lowerBound = Math.max(lowerBound, T.sliceFlip[f * N_SLICE1+sl], T.sliceTwist[t * N_SLICE1+sl]);
+      lowerBound = Math.max(lowerBound, T.sliceFlip[f * N_SLICE1+sl], T.sliceTwist[t * N_SLICE1+sl], T.twistFlip[t * N_FLIP + f]);
       views.push({ iterator: searchView(searchCube, shared), orientation, inv, done: false });
     }
   }
