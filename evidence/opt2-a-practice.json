@@ -1,0 +1,118 @@
+{
+  "sourceSha256": "713641d5519ff6db769dbc21a0c7b13b461875523e2b7ede46deace1f7b80e21",
+  "dataPath": "/tmp/opt2-fixtures-practice.json",
+  "mode": "single",
+  "tableSeconds": 1.016745324,
+  "records": [
+    {
+      "id": "i001",
+      "facelets": "FUBLURDLRFFDBRUBDRRBURFRLLLFUUFDFUBBRFBDLDLUDLRDBBLUDF",
+      "par": 16,
+      "scrambleLength": 18,
+      "moves": "R2 U2 L2 B2 D2 F2 U' B2 U' F2 L2 F' R D B R2 D R2 U' F U'",
+      "length": 21,
+      "seconds": 0.852524506,
+      "nodes": 6635323,
+      "points": 664.3990929705215
+    },
+    {
+      "id": "i002",
+      "facelets": "UDRDULDFDBBDFRUBBFLRLFFURLLDFURDRFURBLFULDUDFBBRBBLURL",
+      "par": 14,
+      "scrambleLength": 16,
+      "moves": "U' D2 B R B' R2 B D B2 U F L2 B2 U' F2 D R2 U2 D' R2",
+      "length": 20,
+      "seconds": 0.8091918879999999,
+      "nodes": 6133756,
+      "points": 592
+    },
+    {
+      "id": "i003",
+      "facelets": "BLULUDURDFRLBRUBRLRURDFUDLDRBLBDFBUDUFFFLBURBFDLFBDFLR",
+      "par": 15,
+      "scrambleLength": 17,
+      "moves": "U2 B2 D2 L2 U2 L U2 B2 L U' R' U2 F D L2 R B2 R' F D2",
+      "length": 20,
+      "seconds": 0.748663086,
+      "nodes": 6150924,
+      "points": 650
+    },
+    {
+      "id": "i004",
+      "facelets": "DUULURDRURDBDRFLURFUFLFBFDDLFFFDLBBBRFRDLBDUULBBRBLURL",
+      "par": 14,
+      "scrambleLength": 16,
+      "moves": "B L2 F L2 F L2 B' L2 R2 D2 B' D2 F' U' L D' B' F' R' U2",
+      "length": 20,
+      "seconds": 0.735127098,
+      "nodes": 6238082,
+      "points": 592
+    },
+    {
+      "id": "i005",
+      "facelets": "FBBFULFDDBURRRRFBUUFLRFULULUFDFDDRBBRLRLLBBRFDUDDBDLLU",
+      "par": 16,
+      "scrambleLength": 18,
+      "moves": "L2 D2 R B R D R' L D' R2 U F2 L2 D2 B2 L2 U2 B2 D'",
+      "length": 19,
+      "seconds": 0.6520738380000003,
+      "nodes": 6010323,
+      "points": 767.3130193905816
+    },
+    {
+      "id": "i006",
+      "facelets": "LDDLULRRLUUBFRFFRLUUFFFLBDDLBRBDDUDDBBBRLRFUDRLUUBBFFR",
+      "par": 14,
+      "scrambleLength": 16,
+      "moves": "R U L' U' B' D2 B U' R B D R2 U2 F L2 U2 F' L2 F",
+      "length": 19,
+      "seconds": 0.7277556359999998,
+      "nodes": 6031101,
+      "points": 634.349030470914
+    },
+    {
+      "id": "i007",
+      "facelets": "DRUBULFURUFBBRUURRDFBDFLRDLBBFDDULFUFRLBLRBLDLFRLBUFDD",
+      "par": 16,
+      "scrambleLength": 18,
+      "moves": "L2 R2 D2 L2 B' U2 F R2 F D R2 D2 R' F' U L F2 U D B2",
+      "length": 20,
+      "seconds": 0.8160944390000004,
+      "nodes": 6508525,
+      "points": 712.0000000000001
+    },
+    {
+      "id": "i008",
+      "facelets": "BLUDUDDBLULRRRRRRRRDFBFBFRUDUFUDFLLFUFBFLUBLLBBLDBUDFD",
+      "par": 15,
+      "scrambleLength": 17,
+      "moves": "U2 F L2 U F2 R' D2 L2 F L2 F2 D2 R2 B2 U2 L2 B2 L2 U'",
+      "length": 19,
+      "seconds": 1.0393854679999994,
+      "nodes": 8581075,
+      "points": 698.6149584487534
+    },
+    {
+      "id": "i009",
+      "facelets": "FLRLULLLLUUBRRUDDUDFFUFDFRBUBRRDBFBBRBBFLFLFRUDDRBDLUD",
+      "par": 15,
+      "scrambleLength": 17,
+      "moves": "L2 R2 U2 L2 F' L2 F' R2 B L2 B' D' L' R' F' D L U D' B",
+      "length": 20,
+      "seconds": 0.7735260160000007,
+      "nodes": 6079041,
+      "points": 650
+    },
+    {
+      "id": "i010",
+      "facelets": "FFBFULBRULUDDRFLBFRDBBFLBLDDFFUDURRDLDUDLLURRLUURBBRBF",
+      "par": 15,
+      "scrambleLength": 17,
+      "moves": "R2 U2 F2 L2 D2 F2 L R' F2 U R' B' F' L U' R2",
+      "length": 16,
+      "seconds": 0.7887593880000004,
+      "nodes": 6562156,
+      "points": 903.125
+    }
+  ]
+}

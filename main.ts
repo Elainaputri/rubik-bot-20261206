@@ -781,7 +781,7 @@ function benchmarkOptimized() {
     const seq = []; let last = -1;
     const scrambleLength = 16 + next() % 3;
     for (let i = 0; i < scrambleLength; i++) {
-      let face; do { face = next() % 6; } while (face === last || (face === (last ^ 1) && face < last));
+      let face; do { face = next() % 6; } while (face === last || face === last - 3);
       last = face; seq.push(face * 3 + next() % 3);
     }
     const cube = apply(solvedCube(), seq);
@@ -808,7 +808,7 @@ function benchmarkRobust500() {
     const seq = []; let last = -1;
     const length = 16 + next() % 3;
     for (let i = 0; i < length; i++) {
-      let face; do { face = next() % 6; } while (face === last || (face === (last ^ 1) && face < last));
+      let face; do { face = next() % 6; } while (face === last || face === last - 3);
       last = face; seq.push(face * 3 + next() % 3);
     }
     const cube = apply(solvedCube(), seq);
@@ -829,7 +829,7 @@ function benchmark200() {
     const seq = []; let last = -1;
     const length = 16 + next() % 3;
     for (let i = 0; i < length; i++) {
-      let face; do { face = next() % 6; } while (face === last || (face === (last ^ 1) && face < last));
+      let face; do { face = next() % 6; } while (face === last || face === last - 3);
       last = face; seq.push(face * 3 + next() % 3);
     }
     const cube = apply(solvedCube(), seq);
@@ -849,7 +849,7 @@ function selfTest() {
     const seq = []; let last = -1;
     const length = 1 + next() % 25;
     for (let i = 0; i < length; i++) {
-      let face; do { face = next() % 6; } while (face === last || face === (last ^ 1));
+      let face; do { face = next() % 6; } while (face === last || face === last - 3);
       last = face; seq.push(face * 3 + next() % 3);
     }
     const c = apply(solvedCube(), seq);
