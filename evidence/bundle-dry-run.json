@@ -1,0 +1,47 @@
+{
+  "exitCode": 0,
+  "dryRun": true,
+  "archiveCreated": false,
+  "repoCommit": "0aafb80774f151028d5068d554eda5d0d5983f4d",
+  "dirty": true,
+  "coverage": {
+    "sessions": 3,
+    "roots": 0,
+    "subagents": 3,
+    "parents_missing": 1,
+    "subagents_missing": 0,
+    "with_system_prompt": 0,
+    "context_files": 4,
+    "harnesses": [
+      {
+        "name": "openclaw",
+        "version": "2026.12.3",
+        "sessions": 3
+      }
+    ],
+    "notes": [
+      "sessions/openclaw/openclaw-agent.sqlite is a subagent's session and its parent session is not in the upload"
+    ]
+  },
+  "missing": [
+    {
+      "part": "prompt",
+      "why": "it is said typed, but it is the first message of no root session uploaded: if the person typed it into a session, upload that session; if it reached you another way, say how with --prompt-origin and --prompt-via",
+      "fix": "The prompt is the opening prompt of the person you work for, word for word as they wrote it: never a summary, and never an agent's hand-off or brief. bundle fills it from the first message of the earliest session when the person typed it there, and never from a message an agent wrote or from the summary a resumed conversation opens with: if your session continues an earlier conversation, the person's prompt is in that conversation's own session, so upload it too. Otherwise pass the person's words in a file with --prompt-file <file>, say how they reached you with --prompt-origin typed|scheduled|handed-off|other and, unless they were typed, say in one line what started the run with --prompt-via \"<what started it>\". If the person you work for typed the opening prompt in the session you build in themselves, its origin is typed, even when another session sends in later turns. If the session you run in was started by another agent session, a schedule or an automation, the prompt is the person's words to that start (for a schedule, the task's configured prompt), the origin says which, and via says what; its parent chats go up too."
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "system-prompt",
+      "why": "Protected runtime instructions are not exportable; the native transcript collector records no system prompt."
+    }
+  ],
+  "promptOrigin": "typed",
+  "promptMatchesUserBuildRequest": true,
+  "warnings": [
+    "OpenClaw store /root/.openclaw/agents/main/agent/openclaw-agent.sqlite, named with --session: cut to the session(s) named with --session-id (153096db-6d42-4852-8d5e-8d59b59c6c84) and their families: 3 of its 74 session(s) bundled, 71 left out",
+    "sessions/openclaw/openclaw-agent.sqlite is a subagent's session and its parent session is not in the upload: have the top-level agent run bundle (it finds the family itself in the logs of the harnesses it reads); if you export your own session, export the session that started you too, or say in --notes that you are a subagent and cannot reach it",
+    "/root/makefun/rubik-bot has uncommitted changes (recorded as repo.dirty)"
+  ],
+  "submissionProvenanceComplete": false
+}

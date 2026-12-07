@@ -1,0 +1,1 @@
+PASS: 500 verified random cubes; avgLength=17.700 maxLength=21 avgSeconds=0.8044 maxSeconds=1.8088 maxNodes=8573340 tableBuildSeconds=1.1255

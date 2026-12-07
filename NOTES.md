@@ -22,7 +22,7 @@ Tepat 54 huruf, 9 facelet untuk tiap sisi, urutan sisi **U, R, F, D, L, B**, dib
 
 ## c. Format output
 
-Satu file teks UTF-8 `solution.txt` per instance, maksimum 1.024 byte. Langkah dipisah whitespace; token legal adalah `U`, `U2`, `U'`, demikian pula `R F D L B`. Hanya putaran muka yang diizinkan: slice, wide move, dan rotasi kubus tidak ada dalam parser checker dan tidak boleh dipakai. Baris kosong secara format bisa dibaca, tetapi tidak menyelesaikan kubus.
+Satu file teks UTF-8 `solution.txt` per instance, maksimum 1.024 byte. Langkah dipisah whitespace; token legal adalah `U`, `U2`, `U'`, demikian pula `R F D L B`. Hanya putaran muka yang diizinkan: slice, wide move, dan rotasi kubus tidak ada dalam parser checker dan tidak boleh dipakai. Baris kosong sah sebagai urutan nol langkah hanya bila kubus input sudah solved.
 
 ## d. Rumus skor
 
@@ -61,7 +61,7 @@ Baseline rumah ada di `baselines/two-phase/`; catatan implementasi dan lisensiny
 - `program/scorer/score.ts` (pembacaan output dan skor agregat).
 - `cli/makefun.mjs`: CLI satu berkas; `node cli/makefun.mjs grade-local --kit <dir> --bot <repo> --driver docker|process`; bundle mendukung `--dry-run`.
 
-Catatan ketidakpastian: tidak ada poin a–e yang masih tidak pasti setelah membaca kit. `bundle --dry-run` akan diperiksa dari bantuan CLI dan hasil perintah akhir.
+Catatan ketidakpastian: tidak ada poin a–e yang masih tidak pasti setelah membaca kit. Status dry-run transkrip dan keterbatasan provenance dicatat di laporan akhir di bawah.
 
 ## Implementasi dan perbedaan dari usulan awal
 
@@ -73,8 +73,48 @@ Phase 1 memakai twist 2.187, flip 2.048, slice combination 495 seperti usulan. P
 
 Kalibrasi final 200 kubus (`0x51a7c0de`): rata-rata panjang 17,745, maksimum 21, gap 2,775, estimasi 774,27 poin/kubus; waktu rata-rata 0,8280 detik, maksimum 1,6314 detik, maksimum 7.963.515 node total; build tabel 1,0560 detik. Tahap 2 pada sampel sama: panjang 21,495, gap 6,525, estimasi 591,73 poin, 0,0147 detik/kubus, build 1,0531 detik. Bukti mentah ada di `evidence/stage2-benchmark.txt` dan `evidence/stage3-benchmark.txt`. Seed membentuk scramble sintetis legal 16–18 langkah; distribusinya bukan salinan persis generator kit.
 
-Tahap 4 bersyarat tidak diperlukan: maksimum kalibrasi <3,5 detik dan perkiraan total sepuluh kubus memiliki margin besar. Tidak ada WASM atau klaim optimalitas; pengujian top-10 Docker tetap wajib.
+Tahap 4 bersyarat tidak diperlukan: maksimum kalibrasi <3,5 detik dan top-10 terberat selesai 18,6902 detik di Docker, termasuk startup dan build tabel. Tidak ada WASM atau klaim optimalitas.
 
 ## Jadwal dan transkrip menurut kit
 
 Deadline 8 Desember 2026 00:00 UTC. Final mulai **00:10 UTC**, berakhir 15 Desember 00:10 UTC. `competition.yaml` menetapkan `transcripts_required: false` dan `min_authored_coverage: 0`; RULES juga menyatakan tidak ada transcript gate. Transkrip opsional. Dry-run hanya pemeriksaan lokal, bukan upload maupun submission. Instruksi runtime terlindungi dan hidden reasoning tidak disalin ke laporan atau arsip.
+
+
+## Perbandingan tahap
+
+Sampel kalibrasi yang sama: 200 scramble legal dengan panjang 16–18, seed `0x51a7c0de`; par untuk estimasi = panjang scramble − 2. Estimasi di tabel ini dalam poin per kubus (maksimum 1.000), bukan skor integer grade-local (maksimum 1.000.000). Waktu per kubus mengecualikan build tabel.
+
+| Tahap | Rata-rata panjang | Rata-rata L − par | Estimasi skor/kubus | Waktu/kubus | Waktu build tabel |
+|---|---:|---:|---:|---:|---:|
+| 0–1: kontrak + simulator | — | — | — | — | — |
+| 2: two-phase solusi pertama | 21,495 | 6,525 | 591,73 | 0,0147 dtk | 1,0531 dtk |
+| 3: enam pencarian resumable | 17,745 | 2,775 | 774,27 | 0,8280 dtk | 1,0560 dtk |
+| 4: profiling/WASM bersyarat | tidak diperlukan | — | — | maksimum tahap 3: 1,6314 dtk | — |
+
+## Verifikasi akhir dan status pengerjaan
+
+Kode solver final: commit `0aafb80774f151028d5068d554eda5d0d5983f4d`. Commit laporan berikutnya hanya menambah dokumentasi/bukti. Grade ulang commit ini: `status=finished`, valid, answered=10, passed=1, skor practice **686380**, dibanding house two-phase **585405** (+100975; sekitar +17,25%). Dua run Docker Node 22.23.4: **11,220 / 11,394 detik**, L1 regrade reproduced. Hash action log sama dengan grade scheduler sebelumnya, sehingga guard tidak mengubah jawaban practice. Bukti: `evidence/grade-local-guard.json`. Waktu grade sebelumnya 19 detik saat pengujian CPU lain berjalan; angka waktu perlu dibaca bersama kondisi beban host.
+
+Hasil akhir tujuh uji Tahap 5:
+
+| No. | Uji | Status | Bukti |
+|---|---|---|---|
+| 1 | Grade-local Docker | **LULUS** | `grade-local-guard.json`: score 686380 vs house 585405; 10/10 terjawab, passed=1; dua run 11,220 / 11,394 dtk; L1 reproduced. |
+| 2 | Determinisme practice + 50 acak | **LULUS** | `determinism.json`: kedua run byte-identik untuk 10 practice dan 50 acak, semua jawaban diverifikasi checker kit. Practice di Docker Node 22, random50 di host Node 24. |
+| 3 | Sepuluh kubus terberat ≤40 dtk | **LULUS** | `stress-top10.json`: 18,6902 dtk di Docker Node 22 termasuk startup dan tabel; 10/10 lolos checker kit. |
+| 4 | Robustness 500 kubus | **LULUS** | `robustness500-final.txt`: seed 0x27b35d91, scramble 16–18; 500/500 terverifikasi, 0 crash; panjang rata-rata 17,700 / maksimum 21; waktu rata-rata 0,8044 / maksimum 1,8088 dtk; maksimum total node 8573340; build 1,1255 dtk. |
+| 5 | Ukuran ≤1 MiB, tanpa node_modules | **LULUS** | `source-audit.json`: repo 164854 byte termasuk .git saat audit, main.ts 37595 byte; tanpa node_modules. Ukuran diukur ulang setelah commit laporan. |
+| 6 | Tidak ada string/ID practice di kode | **LULUS** | `source-audit.json`: semua 10 literal facelet dan ID practice dicek, 0 ditemukan; import hanya node:fs dan node:path. |
+| 7 | Bundle --dry-run | **LULUS eksekusi; provenance belum lengkap** | `bundle-dry-run.json`: exit 0, dryRun=true, archiveCreated=false; run.missing masih prompt. Ini tidak membuktikan bundle siap submit. |
+
+Hasil baseline lama dengan panjang rata-rata 20,898 dan waktu 0,0194 detik/kubus bukan robustness scheduler final; tidak dipakai sebagai bukti tahap 5. Bukti robustness final berasal dari kode guard final dan proses yang keluar 0.
+
+Pilihan budget akhir tetap **6.000.000 node optimasi**: enam view mendapat giliran deterministik, rata-rata panjang turun 3,750 langkah dari tahap 2 pada sampel sama, maksimum kalibrasi/robustness di bawah target 3,5 dtk/kubus, dan top-10 18,69 dtk di bawah batas lokal 40 dtk. Initial 5 juta dan fallback 50 juta adalah budget terpisah; enam juta bukan batas total per kubus. Tidak ada klaim bahwa konfigurasi ini optimal di antara semua budget.
+
+Pemeriksaan kit pada commit kode final juga menghasilkan `ok=true`, `failed=[]` (`evidence/kit-check.json`). Setelah commit dokumentasi/bukti, check dijalankan ulang untuk snapshot akhirnya; output final disimpan di luar repo agar tidak mengubah commit yang diperiksa.
+
+Uji tambahan: fault injection membuang kandidat remap invalid dan mempertahankan solusi awal atau fallback yang terverifikasi; empat state ilegal ditolak (`evidence/fallback-fault-injection.txt`). Audit independen terbatas tidak menemukan bug konkret pada rentang scheduler; batas dan cakupannya ada di `evidence/scheduler-review.md`.
+
+Bundle native dry-run scoped keluar **0**, prompt file cocok dengan permintaan pengguna, tetapi `run.missing` masih berisi `prompt`: metadata collector menandai chat sebagai subagent dan root parent tidak termasuk. Tidak ada klaim provenance lengkap atau bundle siap upload. Parent otomatis sebelumnya membawa opening prompt percakapan lain, sehingga tidak dipakai untuk membuktikan provenance. Transkrip opsional menurut kit; ini tidak menghalangi kelulusan check source tanpa transkrip. Tidak ada perubahan log native, relabel origin, upload, atau submission.
+
+Risiko yang tersisa: set final belum diketahui; sampel sintetis tidak membuktikan seluruh distribusi atau seluruh state legal. Node budget deterministik tidak menjamin waktu di semua host; jalur fallback dapat mendekati 61 juta node total dan belum muncul dalam sampel normal. Kode berhenti dengan error jika seluruh budget tidak mendapat solusi terverifikasi. Skor lokal bukan hasil server; versi Node proses grader lokal berbeda dari server dan memengaruhi result hash. Publikasi repo, pembuktian owner, freshness repository di GitHub, dan keberadaan commit di remote diperiksa saat submission; belum ada publikasi/submission yang diminta. Tidak ada transcript cost sehingga kategori efficiency lokal tidak eligible (`cost_unpriced`), meski local performance menyatakan ranked/prize eligible.

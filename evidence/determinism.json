@@ -1,0 +1,24 @@
+{
+  "practice": {
+    "count": 10,
+    "seconds": [
+      19.193578311707824,
+      18.57759254705161
+    ],
+    "byteIdentical": true,
+    "allVerified": true,
+    "outputSha256": "71ac89608d52f8ef2ebc9799ed9cbd8a416c038e1ccb4d05158839e0ea3b2671",
+    "checker": "All answers independently verified by kit checker"
+  },
+  "random50": {
+    "count": 50,
+    "seconds": [
+      80.35128526389599,
+      80.45085019106045
+    ],
+    "byteIdentical": true,
+    "allVerified": true,
+    "outputSha256": "fbf8a11fe6c24a20144229b804290161f05cc86b893de38aa5a7f63cb9c50d48",
+    "checker": "All answers independently verified by kit checker"
+  }
+}

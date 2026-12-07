@@ -1,0 +1,16 @@
+{
+  "solverCommit": "0aafb80774f151028d5068d554eda5d0d5983f4d",
+  "solverSha256": "713641d5519ff6db769dbc21a0c7b13b461875523e2b7ede46deace1f7b80e21",
+  "practiceFaceletLiteralsFound": 0,
+  "practiceInstancesChecked": 10,
+  "practiceIdsInSolver": [],
+  "imports": [
+    "node:fs",
+    "node:path"
+  ],
+  "node_modules": false,
+  "forbiddenRuntimePatterns": {},
+  "mainBytes": 37595,
+  "duBytesIncludingGitAtAudit": 164854,
+  "note": "Final repository size is measured again after documentation/evidence commit."
+}

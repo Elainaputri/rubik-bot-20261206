@@ -1,0 +1,23 @@
+{
+  "count": 10,
+  "selection": "10 greatest measured solve times among 200 calibration cubes",
+  "trials": [
+    25,
+    74,
+    21,
+    197,
+    20,
+    19,
+    73,
+    31,
+    26,
+    22
+  ],
+  "calibrationMaxSeconds": 1.631442058,
+  "calibrationMaxNodes": 7963515,
+  "dockerSecondsIncludingStartupAndTables": 18.690207839012146,
+  "targetSeconds": 40,
+  "allVerified": true,
+  "checker": "All answers independently verified by kit checker",
+  "runtime": "v22.23.4"
+}

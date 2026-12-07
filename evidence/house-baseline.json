@@ -1,0 +1,197 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261206",
+  "phase": "dev",
+  "driver": "docker",
+  "bot": {
+    "path": "/tmp/rubik-two-phase-baseline",
+    "commit": "worktree@cc73303dc15a",
+    "source": "worktree",
+    "dirty": false,
+    "snapshot_sha256": "366dc1999f800705e2f0a9f00ad7d54c516134245311ddef15d4bf89be28393b"
+  },
+  "status": "finished",
+  "error": null,
+  "valid": true,
+  "invalid_reason": null,
+  "result": {
+    "schema": "agent-fun/score/v1",
+    "harness": {
+      "kind": "program/v1",
+      "version": "harness@e850346d563fee5023cbed13d0b242da53137a6ee514c12cf5db6a9937f8277b node v24.23.0"
+    },
+    "scorer_version": "scorer@395e99b9805b48cadb059c4b73d55139e829372b22bc169e2d97dcee2b146e58 program@3dc426815b30e59b47053ca4fb6458ad723055035b6ee0d343f827350b3bc76d image@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+    "image_digest": "sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+    "dataset_sha256": "ad17169c8d9f40d0a35960fb795528483256df7dc82d320421b28a0777d5a860",
+    "action_log_sha256": "a99491a66edf572c44ccb2b424259b085093cef1355a1cfcc962a5b9afddad64",
+    "seed": "3520541172612848284",
+    "performance": {
+      "kind": "program/v1",
+      "scores": {
+        "answered": 10,
+        "i001": 623140,
+        "i002": 523967,
+        "i003": 571901,
+        "i004": 523967,
+        "i005": 712000,
+        "i006": 523967,
+        "i007": 623140,
+        "i008": 571901,
+        "i009": 571901,
+        "i010": 608163,
+        "instances": 10,
+        "passed": 1,
+        "score": 585405
+      },
+      "passed": true
+    },
+    "cost": {
+      "pricing_rev": "7fa8fb80b1616df3435339e8f4a0f38306edd0a74e4abab8953cb92ae17c6549",
+      "micro_usd": null,
+      "priced_micro_usd": "0",
+      "lines": 0,
+      "unpriced_lines": 0,
+      "partial_lines": 0,
+      "inconsistent_lines": 0,
+      "tokens": {
+        "input": "0",
+        "output": "0",
+        "cache_read": "0",
+        "cache_write_5m": "0",
+        "cache_write_1h": "0",
+        "reasoning": "0"
+      },
+      "models": [],
+      "provenance": "none"
+    },
+    "authorship": {
+      "algo_version": 11,
+      "lines_total": 441,
+      "authored": 0,
+      "pasted": 0,
+      "read": 0,
+      "absent": 441,
+      "authored_coverage": "0.000000000",
+      "micro_usd_per_surviving_line": null,
+      "dead_spend": null
+    },
+    "eligibility": {
+      "ranked": true,
+      "prize_eligible": false,
+      "efficiency_eligible": false,
+      "reasons": [
+        "house",
+        "baseline",
+        "cost_unpriced"
+      ]
+    },
+    "flags": [],
+    "size": {
+      "bytes": 23483,
+      "files": 4,
+      "version": 1
+    }
+  },
+  "result_sha256": "d6742f00a499c63a70131ceea43e944c81c8d431a9547e4bd01b540ddb36d103",
+  "action_log_sha256": "a99491a66edf572c44ccb2b424259b085093cef1355a1cfcc962a5b9afddad64",
+  "l1": {
+    "reproduced": true,
+    "error": null
+  },
+  "mismatches": [
+    "node: the server's grader process runs node v26.13.1, this one node v24.23.0. That is the grader's own Node, which harness_version names and so result_sha256 carries; it is not the entry's: on the server the entry runs in the competition's pinned image (node22: Node 22.23.4), as under --driver docker here, and under --driver process on this machine's node, so on its own this difference moves result_sha256, not what the entry runs on or scores"
+  ],
+  "expected": null,
+  "notes": [],
+  "stderr_tail": "",
+  "instance": {
+    "purpose": "practice",
+    "round": 34540713,
+    "instance_sha256": "ad17169c8d9f40d0a35960fb795528483256df7dc82d320421b28a0777d5a860"
+  },
+  "wall": {
+    "budget_sec": 60,
+    "executions_wall_ms": [
+      3320,
+      3177
+    ]
+  },
+  "breakdown": {
+    "format": "agent-fun/trace/v1",
+    "kind": "checks",
+    "aggregation": "sum",
+    "trials": 1,
+    "parts": [
+      {
+        "key": "i001",
+        "group": "Instances",
+        "title": "Instance i001",
+        "max": 1000,
+        "earned": 623.14
+      },
+      {
+        "key": "i002",
+        "group": "Instances",
+        "title": "Instance i002",
+        "max": 1000,
+        "earned": 523.967
+      },
+      {
+        "key": "i003",
+        "group": "Instances",
+        "title": "Instance i003",
+        "max": 1000,
+        "earned": 571.901
+      },
+      {
+        "key": "i004",
+        "group": "Instances",
+        "title": "Instance i004",
+        "max": 1000,
+        "earned": 523.967
+      },
+      {
+        "key": "i005",
+        "group": "Instances",
+        "title": "Instance i005",
+        "max": 1000,
+        "earned": 712
+      },
+      {
+        "key": "i006",
+        "group": "Instances",
+        "title": "Instance i006",
+        "max": 1000,
+        "earned": 523.967
+      },
+      {
+        "key": "i007",
+        "group": "Instances",
+        "title": "Instance i007",
+        "max": 1000,
+        "earned": 623.14
+      },
+      {
+        "key": "i008",
+        "group": "Instances",
+        "title": "Instance i008",
+        "max": 1000,
+        "earned": 571.901
+      },
+      {
+        "key": "i009",
+        "group": "Instances",
+        "title": "Instance i009",
+        "max": 1000,
+        "earned": 571.901
+      },
+      {
+        "key": "i010",
+        "group": "Instances",
+        "title": "Instance i010",
+        "max": 1000,
+        "earned": 608.163
+      }
+    ],
+    "total": 5854.047
+  }
+}
