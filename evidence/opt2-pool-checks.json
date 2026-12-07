@@ -1,0 +1,87 @@
+{
+  "sourceSha256": "ee37032d78404092f0ec88a8994fda001018513d8155296957f76ae821904822",
+  "passed": true,
+  "scope": "real extracted scheduler with controlled streams; not a real cube search or runtime proof",
+  "softSliceChecks": [
+    {
+      "allowance": 0,
+      "used": 0
+    },
+    {
+      "allowance": 1,
+      "used": 4096
+    },
+    {
+      "allowance": 4095,
+      "used": 4096
+    },
+    {
+      "allowance": 4096,
+      "used": 4096
+    },
+    {
+      "allowance": 4097,
+      "used": 8192
+    }
+  ],
+  "cursorResume": true,
+  "allDone": true,
+  "lowerBound": true,
+  "alternativeViewRescue": true,
+  "reserveAndNodeAccounting": true,
+  "scenarios": [
+    {
+      "scenario": {},
+      "allocations": [
+        [
+          0,
+          6000000
+        ],
+        [
+          1,
+          6000000
+        ]
+      ],
+      "rescueCalls": [],
+      "total": 12000200
+    },
+    {
+      "scenario": {
+        "missing": true,
+        "viewRescue": true
+      },
+      "allocations": [
+        [
+          0,
+          6000000
+        ],
+        [
+          1,
+          6000000
+        ]
+      ],
+      "rescueCalls": [],
+      "total": 12000200
+    },
+    {
+      "scenario": {
+        "missing": true,
+        "initial": 5000000
+      },
+      "allocations": [
+        [
+          0,
+          6000000
+        ],
+        [
+          1,
+          6000000
+        ]
+      ],
+      "rescueCalls": [
+        17995905
+      ],
+      "total": 39991810
+    }
+  ]
+}

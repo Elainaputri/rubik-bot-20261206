@@ -1,0 +1,15 @@
+{
+  "sourceSha256": "ee37032d78404092f0ec88a8994fda001018513d8155296957f76ae821904822",
+  "mainBytes": 41319,
+  "imports": [
+    "node:fs",
+    "node:path"
+  ],
+  "practiceFaceletLiteralsFound": 0,
+  "practiceIdLiteralsFound": 0,
+  "productionClockCalls": 0,
+  "searchDecisions": "deterministic node budgets; clocks occur only in explicit benchmark functions",
+  "snapshotLimitBytes": 1048576,
+  "snapshotSize": "final commit checked separately by official kit check",
+  "watchdog": "48 seconds external to solver only"
+}

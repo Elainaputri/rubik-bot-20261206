@@ -1,0 +1,54 @@
+{
+  "sourceSha256": "ee37032d78404092f0ec88a8994fda001018513d8155296957f76ae821904822",
+  "input": "/root/.openclaw/workspace/rubiks-bounty/rubiks-cube-solver-01-run-20261206-kit/practice/input",
+  "image": "sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+  "count": 10,
+  "dockerSecondsIncludingStartupAndTables": 29.343999281991273,
+  "targetSeconds": 35,
+  "watchdogSeconds": 48,
+  "meetsTarget": true,
+  "allVerified": true,
+  "outputSha256": "ac393381a3ce8fe8bbb29f0614bca6a49a09f166f9412e706f20dd0b9488966c",
+  "records": [
+    {
+      "id": "i001",
+      "length": 19
+    },
+    {
+      "id": "i002",
+      "length": 20
+    },
+    {
+      "id": "i003",
+      "length": 20
+    },
+    {
+      "id": "i004",
+      "length": 19
+    },
+    {
+      "id": "i005",
+      "length": 19
+    },
+    {
+      "id": "i006",
+      "length": 19
+    },
+    {
+      "id": "i007",
+      "length": 20
+    },
+    {
+      "id": "i008",
+      "length": 19
+    },
+    {
+      "id": "i009",
+      "length": 20
+    },
+    {
+      "id": "i010",
+      "length": 16
+    }
+  ]
+}

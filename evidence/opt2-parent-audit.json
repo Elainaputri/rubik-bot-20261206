@@ -1,0 +1,21 @@
+{
+  "sourceSha256": "ee37032d78404092f0ec88a8994fda001018513d8155296957f76ae821904822",
+  "independentlyVerified": 450,
+  "calibration": {
+    "improve": 43,
+    "tie": 157,
+    "regress": 0
+  },
+  "holdout": {
+    "improve": 17,
+    "tie": 83,
+    "regress": 0
+  },
+  "uniformComparison": {
+    "improve": 0,
+    "tie": 50,
+    "regress": 0
+  },
+  "nodeAccountingVerified": true,
+  "conclusion": "Gains against submitted baseline; adaptive versus uniform ties on all 50 sampled lengths."
+}

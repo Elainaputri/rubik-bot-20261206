@@ -1,0 +1,226 @@
+{
+  "runs": [
+    {
+      "sourceSha256": "9a20dceed70c3c0b64d897715a7bfe037b3ca0cbd38e0022778fd4d0d5a09ae7",
+      "input": "/tmp/opt2-heavy-input",
+      "image": "sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+      "count": 10,
+      "dockerSecondsIncludingStartupAndTables": 27.378610793035477,
+      "targetSeconds": 35,
+      "watchdogSeconds": 48,
+      "meetsTarget": true,
+      "allVerified": true,
+      "outputSha256": "51960e133a3b63d95bad31d1e0a8f04aa556c57a2e61f109ef34289ca8505f59",
+      "records": [
+        {
+          "id": "i001",
+          "length": 19
+        },
+        {
+          "id": "i002",
+          "length": 20
+        },
+        {
+          "id": "i003",
+          "length": 16
+        },
+        {
+          "id": "i004",
+          "length": 19
+        },
+        {
+          "id": "i005",
+          "length": 19
+        },
+        {
+          "id": "i006",
+          "length": 17
+        },
+        {
+          "id": "i007",
+          "length": 19
+        },
+        {
+          "id": "i008",
+          "length": 20
+        },
+        {
+          "id": "i009",
+          "length": 20
+        },
+        {
+          "id": "i010",
+          "length": 20
+        }
+      ],
+      "parameterNodesPerCube": 18000000
+    },
+    {
+      "sourceSha256": "9a20dceed70c3c0b64d897715a7bfe037b3ca0cbd38e0022778fd4d0d5a09ae7",
+      "input": "/tmp/rubik-top10-input",
+      "image": "sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+      "count": 10,
+      "dockerSecondsIncludingStartupAndTables": 27.58922851178795,
+      "targetSeconds": 35,
+      "watchdogSeconds": 48,
+      "meetsTarget": true,
+      "allVerified": true,
+      "outputSha256": "8181c88a469e62993fcc5a810dafd909c46f5e0739c3222d6744789a01092d2f",
+      "records": [
+        {
+          "id": "i001",
+          "length": 14
+        },
+        {
+          "id": "i002",
+          "length": 16
+        },
+        {
+          "id": "i003",
+          "length": 17
+        },
+        {
+          "id": "i004",
+          "length": 18
+        },
+        {
+          "id": "i005",
+          "length": 12
+        },
+        {
+          "id": "i006",
+          "length": 15
+        },
+        {
+          "id": "i007",
+          "length": 18
+        },
+        {
+          "id": "i008",
+          "length": 18
+        },
+        {
+          "id": "i009",
+          "length": 20
+        },
+        {
+          "id": "i010",
+          "length": 15
+        }
+      ],
+      "parameterNodesPerCube": 18000000
+    },
+    {
+      "sourceSha256": "24c93abf27f03c9dafa6a05d479c5c4280b5f55860300e2ce11a4085ddd60e43",
+      "input": "/tmp/opt2-heavy-input",
+      "image": "sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+      "count": 10,
+      "dockerSecondsIncludingStartupAndTables": 34.87274001399055,
+      "targetSeconds": 35,
+      "watchdogSeconds": 48,
+      "meetsTarget": true,
+      "allVerified": true,
+      "outputSha256": "51960e133a3b63d95bad31d1e0a8f04aa556c57a2e61f109ef34289ca8505f59",
+      "records": [
+        {
+          "id": "i001",
+          "length": 19
+        },
+        {
+          "id": "i002",
+          "length": 20
+        },
+        {
+          "id": "i003",
+          "length": 16
+        },
+        {
+          "id": "i004",
+          "length": 19
+        },
+        {
+          "id": "i005",
+          "length": 19
+        },
+        {
+          "id": "i006",
+          "length": 17
+        },
+        {
+          "id": "i007",
+          "length": 19
+        },
+        {
+          "id": "i008",
+          "length": 20
+        },
+        {
+          "id": "i009",
+          "length": 20
+        },
+        {
+          "id": "i010",
+          "length": 20
+        }
+      ],
+      "parameterNodesPerCube": 21000000
+    },
+    {
+      "sourceSha256": "ee37032d78404092f0ec88a8994fda001018513d8155296957f76ae821904822",
+      "input": "/tmp/opt2-heavy-input",
+      "image": "sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+      "count": 10,
+      "dockerSecondsIncludingStartupAndTables": 29.995315267238766,
+      "targetSeconds": 35,
+      "watchdogSeconds": 48,
+      "meetsTarget": true,
+      "allVerified": true,
+      "outputSha256": "51960e133a3b63d95bad31d1e0a8f04aa556c57a2e61f109ef34289ca8505f59",
+      "records": [
+        {
+          "id": "i001",
+          "length": 19
+        },
+        {
+          "id": "i002",
+          "length": 20
+        },
+        {
+          "id": "i003",
+          "length": 16
+        },
+        {
+          "id": "i004",
+          "length": 19
+        },
+        {
+          "id": "i005",
+          "length": 19
+        },
+        {
+          "id": "i006",
+          "length": 17
+        },
+        {
+          "id": "i007",
+          "length": 19
+        },
+        {
+          "id": "i008",
+          "length": 20
+        },
+        {
+          "id": "i009",
+          "length": 20
+        },
+        {
+          "id": "i010",
+          "length": 20
+        }
+      ],
+      "parameterNodesPerCube": 20000000
+    }
+  ],
+  "chosenNodesPerCube": 20000000,
+  "reason": "210M got within 0.13s of 35s with unchanged heavy-set answers; 200M retained answers with about 5s measured margin. Preliminary measurements; rerun frozen source for final validation."
+}

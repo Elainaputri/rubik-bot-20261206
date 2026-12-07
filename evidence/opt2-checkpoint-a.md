@@ -1,0 +1,13 @@
+# opt2 checkpoint A — completed before the three-hour limit
+
+Base: submitted, prize-eligible commit `a1b59b3f1d306b163cb1a3c0f2f1e54acaa7bd10`; branch `opt2` created directly from that commit. The production solver at that base makes no clock-dependent search decisions. All `hrtime` reads are in explicitly selected benchmark modes.
+
+The old synthetic estimate of 774.2747 points/cube is biased by its scramble generator. Under face numbering URFDLB, opposite faces differ by three. The old filter `last ^ 1` excludes adjacent-face pairs while permitting opposite-face orders and sandwiches forbidden by the official generator. The independent audit found that 182/200 saved scrambles violate the official transition filter, and simple commutation/turn combination shortens 90/200 while the old benchmark retains the nominal par. See `opt2-diagnosis-review.md` for the replay and attribution limits.
+
+The official scorer's par and formula were reproduced exactly. Practice average solution length is 19.4 and its exact mean points is 686.3801101280771, giving aggregate 686380. Every per-instance result matches the server. No score-formula or timeout explanation is required.
+
+A fresh baseline calibration calls the kit's actual subject `generate()` and `streamFor()` directly. Twenty independent, deterministically seeded sets (200 cubes) yield mean solution length 18.93, mean par 15.075, and mean points 716.0402084028319. Ten-cube set means range 647.0531–778.1583. Practice 686.3801 lies within that observed range. This separates the demonstrated generator mismatch from ordinary ten-cube sample variation; it does not identify an exact causal point contribution for each effect. A separate 100-cube holdout was generated but remained untouched at this checkpoint.
+
+Reproduction: `node tools/fixtures.mjs KIT /tmp/opt2-fixtures.json`, then `node tools/evaluate.mjs KIT SOURCE /tmp/opt2-fixtures.json OUTPUT START COUNT single`. SOURCE for this baseline is the submitted source; the benchmark-only face-filter correction does not change production search. Every solution is replayed both internally and by the kit's independent cube simulator. `opt2-a-calibration.json` records the complete fixtures and results; no practice solutions are embedded in production code.
+
+Proceed to B: deterministic pool across the whole set, with initial/fallback work charged to it. Local Docker target is 35 seconds for the ten heaviest observed cubes, including cold startup/table build. The 48-second emergency watchdog is external to the submitted solver, so it cannot select an answer based on time. Transcript work is excluded as instructed.
