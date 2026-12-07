@@ -36,11 +36,11 @@ Satu file teks UTF-8 `solution.txt` per instance, maksimum 1.024 byte. Langkah d
 
 | L dibanding par | par−4 | par−3 | par−2 | par−1 | par | par+1 | par+2 | par+3 | par+4 | par+5 | par+6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Poin saat par=14 | 1000 | 1000 | 1000 | 1000 | 1000 | 896.89 | 809.88 | 729.59 | 655.56 | 587.35 | 524.57 |
-| Poin saat par=15 | 1000 | 1000 | 1000 | 1000 | 1000 | 903.13 | 812.35 | 727.16 | 647.22 | 572.16 | 501.65 |
-| Poin saat par=16 | 1000 | 1000 | 1000 | 1000 | 1000 | 908.16 | 814.20 | 723.96 | 637.04 | 556.25 | 480.17 |
+| Poin saat par=14 | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 896.89 | 812.50 | 742.56 | 683.95 | 634.35 | 592.00 |
+| Poin saat par=15 | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 903.12 | 822.84 | 755.56 | 698.61 | 650.00 | 608.16 |
+| Poin saat par=16 | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 908.65 | 832.10 | 767.31 | 712.00 | 664.40 | 623.14 |
 
-Catatan: header kolom menyatakan offset terhadap `par`, jadi rasio dan poin sama untuk seluruh par. Satu langkah yang dipangkas bernilai besar di atas par (misalnya `par+1` ke par = 96.88 poin), dan nol poin tambahan jika kedua panjang tetap `<= par`.
+Catatan: header kolom menyatakan offset terhadap `par`; poin tetap bergantung pada nilai par. Untuk par=15, pemangkasan par+1 ke par bernilai 96,875 poin; tidak ada poin tambahan bila kedua panjang sudah <= par.
 
 ## e. Salah / timeout
 
@@ -62,3 +62,19 @@ Baseline rumah ada di `baselines/two-phase/`; catatan implementasi dan lisensiny
 - `cli/makefun.mjs`: CLI satu berkas; `node cli/makefun.mjs grade-local --kit <dir> --bot <repo> --driver docker|process`; bundle mendukung `--dry-run`.
 
 Catatan ketidakpastian: tidak ada poin a–e yang masih tidak pasti setelah membaca kit. `bundle --dry-run` akan diperiksa dari bantuan CLI dan hasil perintah akhir.
+
+## Implementasi dan perbedaan dari usulan awal
+
+Solver memakai satu `main.ts`, hanya `node:fs` dan `node:path`. Move/pruning table dibangun sekali per proses; solusi setiap kubus dan setiap remap diperiksa simulator sebelum dipakai. Enam iterator (tiga sumbu × asli/inverse) memakai stack typed array, round-robin setiap 4.096 node, dan batas panjang global yang diperiksa kembali setelah iterator dilanjutkan.
+
+Phase 1 memakai twist 2.187, flip 2.048, slice combination 495 seperti usulan. Phase 2 mempertahankan koordinat cubejs yang sudah digunakan baseline kit: `URFtoDLF` 20.160 dan `URtoDF` 20.160, masing-masing digabung slice-permutation 24 dan parity 2. Dua tabel pruning masing-masing berukuran 967.680 byte. Ini varian two-phase yang berbeda dari tabel permutation penuh 40.320 × 24 yang diusulkan, dengan cakupan koordinat dan verifikasi yang diuji; bukan tabel jawaban instance.
+
+`NODE_BUDGET=6.000.000` untuk optimasi, `NODE_SLICE=4.096`, pencarian solusi awal maksimal 5.000.000 node, fallback maksimal 50.000.000 node pada batas panjang 30. Batas optimasi dapat terlewati paling banyak satu irisan. `LAST_SEARCH_NODES` menghitung seluruh initial + optimasi + fallback. Tidak ada penghentian berdasarkan jam. Waktu hanya dibaca pada mode benchmark. Jika seluruh budget gagal, program berhenti dengan error, tidak menulis jawaban yang salah. Pengujian terbatas tidak membuktikan jaminan waktu/solusi untuk seluruh state legal.
+
+Kalibrasi final 200 kubus (`0x51a7c0de`): rata-rata panjang 17,745, maksimum 21, gap 2,775, estimasi 774,27 poin/kubus; waktu rata-rata 0,8280 detik, maksimum 1,6314 detik, maksimum 7.963.515 node total; build tabel 1,0560 detik. Tahap 2 pada sampel sama: panjang 21,495, gap 6,525, estimasi 591,73 poin, 0,0147 detik/kubus, build 1,0531 detik. Bukti mentah ada di `evidence/stage2-benchmark.txt` dan `evidence/stage3-benchmark.txt`. Seed membentuk scramble sintetis legal 16–18 langkah; distribusinya bukan salinan persis generator kit.
+
+Tahap 4 bersyarat tidak diperlukan: maksimum kalibrasi <3,5 detik dan perkiraan total sepuluh kubus memiliki margin besar. Tidak ada WASM atau klaim optimalitas; pengujian top-10 Docker tetap wajib.
+
+## Jadwal dan transkrip menurut kit
+
+Deadline 8 Desember 2026 00:00 UTC. Final mulai **00:10 UTC**, berakhir 15 Desember 00:10 UTC. `competition.yaml` menetapkan `transcripts_required: false` dan `min_authored_coverage: 0`; RULES juga menyatakan tidak ada transcript gate. Transkrip opsional. Dry-run hanya pemeriksaan lokal, bukan upload maupun submission. Instruksi runtime terlindungi dan hidden reasoning tidak disalin ke laporan atau arsip.

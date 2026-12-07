@@ -1,0 +1,1 @@
+PASS: 200 verified scrambles; avgLength=21.495 maxLength=22 avgGap=6.525 avgPoints=591.73 avgSeconds=0.0147 tableBuildSeconds=1.0531

@@ -603,11 +603,225 @@ function compose(a, b) { return a.clone().cornerMultiply(b).edgeMultiply(b); }
 function solvedCube() { return new Cube(); }
 function verify(cube, moves) { return cube.clone().apply(moves).isSolved(); }
 function seeded(seed) { let x = seed >>> 0; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return x >>> 0; }; }
+const FACE_VECTORS = [[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
+function faceletGeometry() {
+  const out = [];
+  for (let f = 0; f < 6; f++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    let p, n = FACE_VECTORS[f];
+    if (f === 0) p = [c-1,1,r-1];
+    else if (f === 1) p = [1,1-r,1-c];
+    else if (f === 2) p = [c-1,1-r,1];
+    else if (f === 3) p = [c-1,-1,1-r];
+    else if (f === 4) p = [-1,1-r,c-1];
+    else p = [1-c,1-r,-1];
+    out.push({ p, n });
+  }
+  return out;
+}
+const FACELET_GEOMETRY = faceletGeometry();
+function rotateVector(v, axis) {
+  const [x,y,z] = v;
+  if (axis === 'x-') return [x,z,-y];
+  if (axis === 'z+') return [-y,x,z];
+  return v;
+}
+function makeOrientation(axis) {
+  const keyToIndex = new Map(FACELET_GEOMETRY.map((g,i) => [g.p.join(',') + ':' + g.n.join(','), i]));
+  const faceMap = new Array(6), faceReverse = new Array(6);
+  for (let f = 0; f < 6; f++) {
+    const n = rotateVector(FACE_VECTORS[f], axis);
+    faceMap[f] = FACE_VECTORS.findIndex((v) => v.every((x,i) => x === n[i]));
+    faceReverse[faceMap[f]] = f;
+  }
+  const indexMap = FACELET_GEOMETRY.map((g) => keyToIndex.get(rotateVector(g.p,axis).join(',') + ':' + rotateVector(g.n,axis).join(',')));
+  if (indexMap.some((x) => x === undefined)) throw new Error('invalid facelet rotation');
+  return { faceMap, faceReverse, indexMap };
+}
+const ORIENTATIONS = [makeOrientation('identity'), makeOrientation('x-'), makeOrientation('z+')];
+function orientFacelets(facelets, orientation) {
+  const out = new Array(54);
+  for (let i = 0; i < 54; i++) out[orientation.indexMap[i]] = FACES_TEXT[orientation.faceMap[FACES_TEXT.indexOf(facelets[i])]];
+  return out.join('');
+}
+function mapMoveFace(move, map) { return map[move / 3 | 0] * 3 + move % 3; }
+function orientationChecks() {
+  for (let oi = 0; oi < ORIENTATIONS.length; oi++) {
+    const o = ORIENTATIONS[oi];
+    const c = apply(solvedCube(), [0,4,8,10,14,16,3,6]);
+    const oriented = parseCube(orientFacelets(c.toFacelets(), o));
+    const mapped = [0,4,8,10,14,16,3,6].map((m) => mapMoveFace(m, o.faceMap));
+    if (oriented.toFacelets() !== apply(solvedCube(), mapped).toFacelets()) throw new Error('orientation move mapping failed: ' + oi);
+  }
+}
+// Resumable DFS: typed stacks retain each view between fixed node slices.
+function* searchView(cube, shared) {
+  const flip = new Int32Array(64), twist = new Int32Array(64), slice = new Int32Array(64);
+  const cp = new Int32Array(64), fr = new Int32Array(64), parity = new Int32Array(64);
+  const ul = new Int32Array(64), ub = new Int32Array(64), next = new Int8Array(64);
+  const path = new Int8Array(64);
+  const ep2 = new Int32Array(64), cp2 = new Int32Array(64), fr2 = new Int32Array(64);
+  const pa2 = new Int32Array(64), next2 = new Int8Array(64);
+  flip[0] = COORD.flip.get(cube); twist[0] = COORD.twist.get(cube);
+  fr[0] = COORD.FRtoBR.get(cube); slice[0] = fr[0] / 24 | 0;
+  cp[0] = COORD.URFtoDLF.get(cube); parity[0] = cornerParity(cube);
+  ul[0] = COORD.URtoUL.get(cube); ub[0] = COORD.UBtoDF.get(cube);
+  const h1 = (d) => Math.max(T.sliceFlip[flip[d] * N_SLICE1 + slice[d]], T.sliceTwist[twist[d] * N_SLICE1 + slice[d]]);
+  const h2 = (d) => Math.max(T.sliceURtoDFParity[(N_SLICE2 * ep2[d] + fr2[d]) * 2 + pa2[d]], T.sliceURFtoDLFParity[(N_SLICE2 * cp2[d] + fr2[d]) * 2 + pa2[d]]);
+  let inSlice = 0;
+  for (let d1 = h1(0); d1 < shared.length; d1++) {
+    let d = 0; next[0] = -1;
+    while (d >= 0) {
+      if (d1 >= shared.length) break;
+      if (next[d] === -1) {
+        shared.nodes++;
+        if (++inSlice === NODE_SLICE) { inSlice = 0; yield null; }
+        if (d1 >= shared.length) break;
+        if (h1(d) > d1 - d) { d--; continue; }
+        if (d === d1) {
+          if (d === 0 || !IN_MOVES2[path[d-1]]) {
+            ep2[0] = T.merge[ul[d] * 336 + ub[d]];
+            cp2[0] = cp[d]; fr2[0] = fr[d]; pa2[0] = parity[d];
+            phase2Depths: for (let limit = h2(0); d1 + limit < shared.length; limit++) {
+              let p = 0; next2[0] = -1;
+              while (p >= 0) {
+                if (d1 + limit >= shared.length) break phase2Depths;
+                if (next2[p] === -1) {
+                  shared.nodes++;
+                  if (++inSlice === NODE_SLICE) { inSlice = 0; yield null; }
+                  if (d1 + limit >= shared.length) break phase2Depths;
+                  const h = h2(p);
+                  if (h > limit - p) { p--; continue; }
+                  if (p === limit) {
+                    yield Array.from(path.subarray(0, d1 + limit));
+                    break phase2Depths;
+                  }
+                  next2[p] = 0;
+                }
+                const last = d1 + p === 0 ? 6 : path[d1 + p - 1] / 3 | 0;
+                const list = NEXT2[last];
+                if (next2[p] >= list.length) { p--; continue; }
+                const m = list[next2[p]++]; path[d1+p] = m;
+                ep2[p+1] = T.URtoDF[ep2[p]*18+m]; cp2[p+1] = T.URFtoDLF[cp2[p]*18+m];
+                fr2[p+1] = T.FRtoBR[fr2[p]*18+m]; pa2[p+1] = PARITY_MOVE[pa2[p]][m];
+                next2[++p] = -1;
+              }
+            }
+          }
+          d--; continue;
+        }
+        next[d] = 0;
+      }
+      const last = d === 0 ? 6 : path[d-1] / 3 | 0;
+      const list = NEXT1[last];
+      if (next[d] >= list.length) { d--; continue; }
+      const m = list[next[d]++]; path[d] = m;
+      flip[d+1] = T.flip[flip[d]*18+m]; twist[d+1] = T.twist[twist[d]*18+m];
+      fr[d+1] = T.FRtoBR[fr[d]*18+m]; slice[d+1] = fr[d+1] / 24 | 0;
+      cp[d+1] = T.URFtoDLF[cp[d]*18+m]; parity[d+1] = PARITY_MOVE[parity[d]][m];
+      ul[d+1] = T.URtoUL[ul[d]*18+m]; ub[d+1] = T.UBtoDF[ub[d]*18+m];
+      next[++d] = -1;
+    }
+  }
+}
+const INITIAL_NODE_BUDGET = 5000000;
+const FALLBACK_NODE_BUDGET = 50000000;
+const NODE_SLICE = 4096;
+const NODE_BUDGET = 6000000;
+let LAST_SEARCH_NODES = 0;
+function solveOptimized(cube) {
+  const initial = solve(cube, { maxLength: 22, nodes: INITIAL_NODE_BUDGET, first: true });
+  let best = initial.moves && verify(cube, initial.moves) ? initial.moves : null;
+  const shared = { length: best ? best.length : 31, nodes: 0 };
+  const views = [];
+  let lowerBound = 0;
+  for (const orientation of ORIENTATIONS) {
+    const base = parseCube(orientFacelets(cube.toFacelets(), orientation));
+    for (let inv = 0; inv < 2; inv++) {
+      const searchCube = inv ? inverse(base) : base;
+      const f = COORD.flip.get(searchCube), t = COORD.twist.get(searchCube), s = COORD.FRtoBR.get(searchCube) / 24 | 0;
+      lowerBound = Math.max(lowerBound, T.sliceFlip[f * N_SLICE1+s], T.sliceTwist[t * N_SLICE1+s]);
+      views.push({ iterator: searchView(searchCube, shared), orientation, inv, done: false });
+    }
+  }
+  while (shared.nodes < NODE_BUDGET && shared.length > lowerBound) {
+    let active = false;
+    for (const view of views) {
+      if (view.done) continue;
+      active = true;
+      const step = view.iterator.next(); view.done = step.done;
+      if (step.value) {
+        let candidate = view.inv ? inverseMoves(step.value) : step.value;
+        candidate = candidate.map((m) => mapMoveFace(m, view.orientation.faceReverse));
+        if (!verify(cube, candidate)) throw new Error('view remapping failed verification');
+        if (candidate.length < shared.length) { best = candidate; shared.length = candidate.length; }
+      }
+      if (shared.nodes >= NODE_BUDGET || shared.length <= lowerBound) break;
+    }
+    if (!active) break;
+  }
+  LAST_SEARCH_NODES = initial.nodes + shared.nodes;
+  if (!best) {
+    const fallback = solve(cube, { maxLength: 30, nodes: FALLBACK_NODE_BUDGET, first: true });
+    LAST_SEARCH_NODES += fallback.nodes;
+    if (fallback.moves && verify(cube, fallback.moves)) best = fallback.moves;
+  }
+  return best;
+}
+function benchmarkOptimized() {
+  const next = seeded(0x51a7c0de);
+  const t0 = process.hrtime.bigint(); initTables();
+  const tableSeconds = Number(process.hrtime.bigint() - t0) / 1e9;
+  orientationChecks();
+  let totalLength = 0, maxLength = 0, totalSeconds = 0, totalGap = 0, totalPoints = 0;
+  const records = [];
+  for (let trial = 0; trial < 200; trial++) {
+    const seq = []; let last = -1;
+    const scrambleLength = 16 + next() % 3;
+    for (let i = 0; i < scrambleLength; i++) {
+      let face; do { face = next() % 6; } while (face === last || (face === (last ^ 1) && face < last));
+      last = face; seq.push(face * 3 + next() % 3);
+    }
+    const cube = apply(solvedCube(), seq);
+    const start = process.hrtime.bigint();
+    const result = solveOptimized(cube);
+    const seconds = Number(process.hrtime.bigint() - start) / 1e9;
+    if (!result || !verify(cube, result)) throw new Error('optimized bench solution failed at ' + trial);
+    const par = scrambleLength - 2;
+    totalLength += result.length; maxLength = Math.max(maxLength, result.length); totalSeconds += seconds;
+    totalGap += result.length - par;
+    totalPoints += 200 + 800 * Math.min(1, par / result.length) ** 2;
+    records.push({trial, facelets: cube.toFacelets(), scramble: seq.map(m => MOVE_TEXT[m]).join(" "), par, length: result.length, seconds, nodes: LAST_SEARCH_NODES});
+  }
+  writeFileSync("/tmp/rubik-calibration.json", JSON.stringify({seed: "0x51a7c0de", tableSeconds, records}, null, 2) + "\n");
+  process.stdout.write(`PASS: optimized 200 verified; avgLength=${(totalLength / 200).toFixed(3)} maxLength=${maxLength} avgGap=${(totalGap / 200).toFixed(3)} avgPoints=${(totalPoints / 200).toFixed(2)} avgSeconds=${(totalSeconds / 200).toFixed(4)} maxSeconds=${Math.max(...records.map(r=>r.seconds)).toFixed(4)} maxNodes=${Math.max(...records.map(r=>r.nodes))} tableBuildSeconds=${tableSeconds.toFixed(4)} NODE_BUDGET=${NODE_BUDGET}; INITIAL_NODE_BUDGET=${INITIAL_NODE_BUDGET}; FALLBACK_NODE_BUDGET=${FALLBACK_NODE_BUDGET}\n`);
+}
+function benchmarkRobust500() {
+  const next = seeded(0x27b35d91);
+  const t0 = process.hrtime.bigint(); initTables();
+  const tableSeconds = Number(process.hrtime.bigint() - t0) / 1e9;
+  orientationChecks();
+  let totalLength = 0, maxLength = 0, maxSeconds = 0, totalSeconds = 0, maxNodes = 0;
+  for (let trial = 0; trial < 500; trial++) {
+    const seq = []; let last = -1;
+    const length = 16 + next() % 3;
+    for (let i = 0; i < length; i++) {
+      let face; do { face = next() % 6; } while (face === last || (face === (last ^ 1) && face < last));
+      last = face; seq.push(face * 3 + next() % 3);
+    }
+    const cube = apply(solvedCube(), seq);
+    const start = process.hrtime.bigint();
+    const result = solveOptimized(cube);
+    const seconds = Number(process.hrtime.bigint() - start) / 1e9;
+    if (!result || !verify(cube, result)) throw new Error('robustness solution failed at ' + trial);
+    totalLength += result.length; maxLength = Math.max(maxLength, result.length); totalSeconds += seconds; maxSeconds = Math.max(maxSeconds, seconds); maxNodes = Math.max(maxNodes, LAST_SEARCH_NODES);
+  }
+  process.stdout.write(`PASS: 500 verified random cubes; avgLength=${(totalLength/500).toFixed(3)} maxLength=${maxLength} avgSeconds=${(totalSeconds/500).toFixed(4)} maxSeconds=${maxSeconds.toFixed(4)} maxNodes=${maxNodes} tableBuildSeconds=${tableSeconds.toFixed(4)}\n`);
+}
 function benchmark200() {
   const next = seeded(0x51a7c0de);
   const t0 = process.hrtime.bigint(); initTables();
   const tableSeconds = Number(process.hrtime.bigint() - t0) / 1e9;
-  let totalLength = 0, maxLength = 0, totalSeconds = 0;
+  let totalLength = 0, maxLength = 0, totalSeconds = 0, totalGap = 0, totalPoints = 0;
   for (let trial = 0; trial < 200; trial++) {
     const seq = []; let last = -1;
     const length = 16 + next() % 3;
@@ -621,8 +835,10 @@ function benchmark200() {
     const seconds = Number(process.hrtime.bigint() - start) / 1e9;
     if (!result.moves || !verify(cube, result.moves)) throw new Error('bench solution failed at ' + trial);
     totalLength += result.moves.length; maxLength = Math.max(maxLength, result.moves.length); totalSeconds += seconds;
+    totalGap += result.moves.length - (length - 2);
+    totalPoints += 200 + 800 * Math.min(1, (length - 2) / result.moves.length) ** 2;
   }
-  process.stdout.write(`PASS: 200 verified scrambles; avgLength=${(totalLength / 200).toFixed(3)} maxLength=${maxLength} avgSeconds=${(totalSeconds / 200).toFixed(4)} tableBuildSeconds=${tableSeconds.toFixed(4)}\n`);
+  process.stdout.write(`PASS: 200 verified scrambles; avgLength=${(totalLength / 200).toFixed(3)} maxLength=${maxLength} avgGap=${(totalGap/200).toFixed(3)} avgPoints=${(totalPoints/200).toFixed(2)} avgSeconds=${(totalSeconds / 200).toFixed(4)} tableBuildSeconds=${tableSeconds.toFixed(4)}\n`);
 }
 function selfTest() {
   const next = seeded(0x6d2b79f5);
@@ -637,6 +853,7 @@ function selfTest() {
     if (!apply(c, inverseMoves(seq)).isSolved() || !compose(c, inverse(c)).isSolved()) throw new Error('1000-scramble inverse test failed at ' + trial);
     if (parseCube(c.toFacelets()).toFacelets() !== c.toFacelets()) throw new Error('facelet roundtrip failed at ' + trial);
   }
+  orientationChecks();
   initTables();
   const ids = readdirSync(process.env.MAKEFUN_INPUT_DIR ?? '/input').sort();
   const dir = process.env.MAKEFUN_INPUT_DIR ?? '/input';
@@ -647,7 +864,9 @@ function selfTest() {
   }
   process.stdout.write('PASS: 1000 seeded scramble/inverse and facelet roundtrip cases; practice solutions verified.\n');
 }
-if (process.argv.includes('--bench200')) benchmark200();
+if (process.argv.includes('--robust500')) benchmarkRobust500();
+else if (process.argv.includes('--benchOpt200')) benchmarkOptimized();
+else if (process.argv.includes('--bench200')) benchmark200();
 else if (process.argv.includes('--self-test')) selfTest();
 else {
   const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR ?? '/input';
@@ -655,9 +874,9 @@ else {
   initTables();
   for (const id of readdirSync(INPUT_DIR).sort()) {
     const cube = parseCube(readFileSync(join(INPUT_DIR, id, 'cube.txt'), 'utf8').trim());
-    const result = solve(cube, { maxLength: 22, first: true });
-    if (!result.moves || !verify(cube, result.moves)) throw new Error(`no verified solution for ${id}`);
+    const result = solveOptimized(cube);
+    if (!result || !verify(cube, result)) throw new Error(`no verified solution for ${id}`);
     mkdirSync(join(OUTPUT_DIR, id), { recursive: true });
-    writeFileSync(join(OUTPUT_DIR, id, 'solution.txt'), result.moves.map((m) => MOVE_TEXT[m]).join(' ') + '\n');
+    writeFileSync(join(OUTPUT_DIR, id, 'solution.txt'), result.map((m) => MOVE_TEXT[m]).join(' ') + '\n');
   }
 }

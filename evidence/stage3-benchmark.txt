@@ -1,0 +1,1 @@
+PASS: optimized 200 verified; avgLength=17.745 maxLength=21 avgGap=2.775 avgPoints=774.27 avgSeconds=0.8280 maxSeconds=1.6314 maxNodes=7963515 tableBuildSeconds=1.0560 NODE_BUDGET=6000000; INITIAL_NODE_BUDGET=5000000; FALLBACK_NODE_BUDGET=50000000
