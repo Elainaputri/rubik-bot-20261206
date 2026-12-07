@@ -471,6 +471,9 @@ function initTables() {
     const c = ((i / 2 / N_SLICE2) | 0);
     return (T.URtoDF[c * 18 + m] * N_SLICE2 + T.FRtoBR[slice * 18 + m]) * 2 + PARITY_MOVE[parity][m];
   });
+  T.sliceMove = new Uint16Array(N_SLICE1 * 18);
+  for (let sl = 0; sl < N_SLICE1; sl++) for (let m = 0; m < 18; m++)
+    T.sliceMove[sl * 18 + m] = T.FRtoBR[sl * 24 * 18 + m] / 24 | 0;
   T.ready = true;
 }
 
@@ -656,19 +659,21 @@ function orientationChecks() {
 // Resumable DFS: typed stacks retain each view between fixed node slices.
 function* searchView(cube, shared) {
   const flip = new Int32Array(64), twist = new Int32Array(64), slice = new Int32Array(64);
-  const cp = new Int32Array(64), fr = new Int32Array(64), parity = new Int32Array(64);
-  const ul = new Int32Array(64), ub = new Int32Array(64), next = new Int8Array(64);
+  const next = new Int8Array(64);
   const path = new Int8Array(64);
   const ep2 = new Int32Array(64), cp2 = new Int32Array(64), fr2 = new Int32Array(64);
   const pa2 = new Int32Array(64), next2 = new Int8Array(64);
   flip[0] = COORD.flip.get(cube); twist[0] = COORD.twist.get(cube);
-  fr[0] = COORD.FRtoBR.get(cube); slice[0] = fr[0] / 24 | 0;
-  cp[0] = COORD.URFtoDLF.get(cube); parity[0] = cornerParity(cube);
-  ul[0] = COORD.URtoUL.get(cube); ub[0] = COORD.UBtoDF.get(cube);
-  const h1 = (d) => Math.max(T.sliceFlip[flip[d] * N_SLICE1 + slice[d]], T.sliceTwist[twist[d] * N_SLICE1 + slice[d]]);
-  const h2 = (d) => Math.max(T.sliceURtoDFParity[(N_SLICE2 * ep2[d] + fr2[d]) * 2 + pa2[d]], T.sliceURFtoDLFParity[(N_SLICE2 * cp2[d] + fr2[d]) * 2 + pa2[d]]);
+  const fr0 = COORD.FRtoBR.get(cube); slice[0] = fr0 / 24 | 0;
+  const cp0 = COORD.URFtoDLF.get(cube), pa0 = cornerParity(cube);
+  const ul0 = COORD.URtoUL.get(cube), ub0 = COORD.UBtoDF.get(cube);
+  const mtFlip = T.flip, mtTwist = T.twist, mtSlice = T.sliceMove;
+  const mtCP = T.URFtoDLF, mtEP = T.URtoDF, mtFR = T.FRtoBR;
+  const mtUL = T.URtoUL, mtUB = T.UBtoDF;
+  const prFlip = T.sliceFlip, prTwist = T.sliceTwist;
+  const prEP = T.sliceURtoDFParity, prCP = T.sliceURFtoDLFParity;
   let inSlice = 0;
-  for (let d1 = h1(0); d1 < shared.length; d1++) {
+  for (let d1 = Math.max(prFlip[flip[0] * N_SLICE1 + slice[0]], prTwist[twist[0] * N_SLICE1 + slice[0]]); d1 < shared.length; d1++) {
     let d = 0; next[0] = -1;
     while (d >= 0) {
       if (d1 >= shared.length) break;
@@ -676,12 +681,21 @@ function* searchView(cube, shared) {
         shared.nodes++;
         if (++inSlice === NODE_SLICE) { inSlice = 0; yield null; }
         if (d1 >= shared.length) break;
-        if (h1(d) > d1 - d) { d--; continue; }
+        if (Math.max(prFlip[flip[d] * N_SLICE1 + slice[d]], prTwist[twist[d] * N_SLICE1 + slice[d]]) > d1 - d) { d--; continue; }
         if (d === d1) {
           if (d === 0 || !IN_MOVES2[path[d-1]]) {
-            ep2[0] = T.merge[ul[d] * 336 + ub[d]];
-            cp2[0] = cp[d]; fr2[0] = fr[d]; pa2[0] = parity[d];
-            phase2Depths: for (let limit = h2(0); d1 + limit < shared.length; limit++) {
+            // Phase-2 coordinates are needed only at a phase-1 leaf. Replaying
+            // this short path preserves the identical traversal and node charges.
+            let cpv = cp0, frv = fr0, pav = pa0, ulv = ul0, ubv = ub0;
+            for (let i = 0; i < d; i++) {
+              const m = path[i];
+              cpv = mtCP[cpv * 18 + m]; frv = mtFR[frv * 18 + m];
+              pav = PARITY_MOVE[pav][m];
+              ulv = mtUL[ulv * 18 + m]; ubv = mtUB[ubv * 18 + m];
+            }
+            ep2[0] = T.merge[ulv * 336 + ubv];
+            cp2[0] = cpv; fr2[0] = frv; pa2[0] = pav;
+            phase2Depths: for (let limit = Math.max(prEP[(N_SLICE2 * ep2[0] + fr2[0]) * 2 + pa2[0]], prCP[(N_SLICE2 * cp2[0] + fr2[0]) * 2 + pa2[0]]); d1 + limit < shared.length; limit++) {
               let p = 0; next2[0] = -1;
               while (p >= 0) {
                 if (d1 + limit >= shared.length) break phase2Depths;
@@ -689,7 +703,7 @@ function* searchView(cube, shared) {
                   shared.nodes++;
                   if (++inSlice === NODE_SLICE) { inSlice = 0; yield null; }
                   if (d1 + limit >= shared.length) break phase2Depths;
-                  const h = h2(p);
+                  const h = Math.max(prEP[(N_SLICE2 * ep2[p] + fr2[p]) * 2 + pa2[p]], prCP[(N_SLICE2 * cp2[p] + fr2[p]) * 2 + pa2[p]]);
                   if (h > limit - p) { p--; continue; }
                   if (p === limit) {
                     yield Array.from(path.subarray(0, d1 + limit));
@@ -701,8 +715,8 @@ function* searchView(cube, shared) {
                 const list = NEXT2[last];
                 if (next2[p] >= list.length) { p--; continue; }
                 const m = list[next2[p]++]; path[d1+p] = m;
-                ep2[p+1] = T.URtoDF[ep2[p]*18+m]; cp2[p+1] = T.URFtoDLF[cp2[p]*18+m];
-                fr2[p+1] = T.FRtoBR[fr2[p]*18+m]; pa2[p+1] = PARITY_MOVE[pa2[p]][m];
+                ep2[p+1] = mtEP[ep2[p]*18+m]; cp2[p+1] = mtCP[cp2[p]*18+m];
+                fr2[p+1] = mtFR[fr2[p]*18+m]; pa2[p+1] = PARITY_MOVE[pa2[p]][m];
                 next2[++p] = -1;
               }
             }
@@ -715,10 +729,8 @@ function* searchView(cube, shared) {
       const list = NEXT1[last];
       if (next[d] >= list.length) { d--; continue; }
       const m = list[next[d]++]; path[d] = m;
-      flip[d+1] = T.flip[flip[d]*18+m]; twist[d+1] = T.twist[twist[d]*18+m];
-      fr[d+1] = T.FRtoBR[fr[d]*18+m]; slice[d+1] = fr[d+1] / 24 | 0;
-      cp[d+1] = T.URFtoDLF[cp[d]*18+m]; parity[d+1] = PARITY_MOVE[parity[d]][m];
-      ul[d+1] = T.URtoUL[ul[d]*18+m]; ub[d+1] = T.UBtoDF[ub[d]*18+m];
+      flip[d+1] = mtFlip[flip[d]*18+m]; twist[d+1] = mtTwist[twist[d]*18+m];
+      slice[d+1] = mtSlice[slice[d]*18+m];
       next[++d] = -1;
     }
   }
