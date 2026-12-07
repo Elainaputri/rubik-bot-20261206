@@ -1,0 +1,13 @@
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+Discarded unverified view remapping; retaining verified backup.
+PASS: invalid view candidates discarded; verified initial and bounded fallback retained; 4 illegal cube states rejected

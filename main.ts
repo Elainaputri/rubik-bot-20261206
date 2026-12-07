@@ -752,8 +752,11 @@ function solveOptimized(cube) {
       if (step.value) {
         let candidate = view.inv ? inverseMoves(step.value) : step.value;
         candidate = candidate.map((m) => mapMoveFace(m, view.orientation.faceReverse));
-        if (!verify(cube, candidate)) throw new Error('view remapping failed verification');
-        if (candidate.length < shared.length) { best = candidate; shared.length = candidate.length; }
+        if (!verify(cube, candidate)) {
+          process.stderr.write('Discarded unverified view remapping; retaining verified backup.\n');
+        } else if (candidate.length < shared.length) {
+          best = candidate; shared.length = candidate.length;
+        }
       }
       if (shared.nodes >= NODE_BUDGET || shared.length <= lowerBound) break;
     }
